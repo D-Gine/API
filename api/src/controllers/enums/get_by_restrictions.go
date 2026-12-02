@@ -49,12 +49,12 @@ func GetEnumsByRestrictions(c *gin.Context) {
 			GROUP BY
 				enum_id
 		)
-		SELECT jsonb_object_agg(
+		SELECT COALESCE(jsonb_object_agg(
 			enums.id, jsonb_build_object(
 				'name', enums.name,
 				'description', enums.description
 			)
-		)
+		), '{}'::jsonb)
 		FROM pack_enums p
 		JOIN enums ON enums.id = p.enum_id
 		WHERE ARRAY_LENGTH(p.tags, 1) = $3
