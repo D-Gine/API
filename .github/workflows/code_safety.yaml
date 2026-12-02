@@ -16,6 +16,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.27.x'
+          check-latest: true
       - name: Vulnerability check
         working-directory: ./api
         run: |
@@ -47,6 +48,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.27.x'
+          check-latest: true
 
       - name: Install dependencies
         working-directory: ./api
@@ -127,6 +129,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.27.x'
+          check-latest: true
 
       - name: Install swag
         run: |
