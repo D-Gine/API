@@ -33,18 +33,23 @@ type GenerateDynamicInfos struct {
 // @Tags characters
 // @Accept json
 // @Produce json
-// @Param creds body string true "ruleset related informations that will be later needed for the login process"
+// @Param creds body CharacterUpdateBody true "ruleset related informations that will be later needed for the login process"
 // @Success 200 {object} map[string]string "Empty Object"
 // @Router /api/:ruleset_id/character/:id/submit [put]
 func SubmitCharacter(c *gin.Context) {
 	id := c.Param("id")
-	var body shared_types.NodeList
+	var body CharacterUpdateBody
 
 	if err := c.ShouldBindJSON(&body); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid JSON body"})
 		return
 	}
-	error_list, err := nodes.ValidateNodesTypes(c, &body, slices.Collect(maps.Keys(body.NodeValues)), c.Param("ruleset_id"))
+	error_list, err := nodes.ValidateNodesTypes(
+		c,
+		body.NodeValues,
+		slices.Collect(maps.Keys(body.NodeValues)),
+		c.Param("ruleset_id"),
+	)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

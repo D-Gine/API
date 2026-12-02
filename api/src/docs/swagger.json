@@ -125,7 +125,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "type": "string"
+                            "$ref": "#/definitions/characters.CharacterUpdateBody"
                         }
                     }
                 ],
@@ -160,7 +160,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "type": "string"
+                            "$ref": "#/definitions/characters.CharacterUpdateBody"
                         }
                     }
                 ],
@@ -1521,6 +1521,9 @@
                     "type": "string"
                 }
             }
+        },
+        "characters.CharacterUpdateBody": {
+            "type": "object"
         },
         "characters.Component": {
             "type": "object",

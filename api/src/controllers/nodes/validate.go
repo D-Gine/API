@@ -13,8 +13,8 @@ import (
 	"github.com/lib/pq"
 )
 
-func ValidateNodesTypes(ctx *gin.Context, nodeList *shared_types.NodeList, nodeIds []string, rulesetId string) (map[string]string, error) {
-	nodeKeys := slices.Collect(maps.Keys(nodeList.NodeValues))
+func ValidateNodesTypes(ctx *gin.Context, nodes shared_types.NodeMap, nodeIds []string, rulesetId string) (map[string]string, error) {
+	nodeKeys := slices.Collect(maps.Keys(nodes))
 	nodeRows, err := database.Db.Query(`
 		SELECT id, template_id FROM nodes WHERE id = ANY($1)
 	`, pq.Array(nodeKeys))
@@ -29,7 +29,7 @@ func ValidateNodesTypes(ctx *gin.Context, nodeList *shared_types.NodeList, nodeI
 		if err := nodeRows.Scan(&nodeId, &compId); err != nil {
 			return nil, err
 		}
-		if val, exists := nodeList.NodeValues[nodeId]; exists {
+		if val, exists := nodes[nodeId]; exists {
 			componentList[compId] = val
 			nodeRecoverMap[compId] = nodeId
 		}
@@ -80,7 +80,7 @@ func ValidateNode(c *gin.Context) {
 		return
 	}
 
-	error_list, err := ValidateNodesTypes(c, &body, []string{c.Param("id")}, c.Param("ruleset_id"))
+	error_list, err := ValidateNodesTypes(c, body.NodeValues, []string{c.Param("id")}, c.Param("ruleset_id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -111,7 +111,7 @@ func ValidateNodes(c *gin.Context) {
 		return
 	}
 
-	error_list, err := ValidateNodesTypes(c, &body.NodeList, body.NodeIds, c.Param("ruleset_id"))
+	error_list, err := ValidateNodesTypes(c, body.NodeValues, body.NodeIds, c.Param("ruleset_id"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

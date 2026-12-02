@@ -131,7 +131,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "type": "string"
+                            "$ref": "#/definitions/characters.CharacterUpdateBody"
                         }
                     }
                 ],
@@ -166,7 +166,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "type": "string"
+                            "$ref": "#/definitions/characters.CharacterUpdateBody"
                         }
                     }
                 ],
@@ -1527,6 +1527,9 @@ const docTemplate = `{
                     "type": "string"
                 }
             }
+        },
+        "characters.CharacterUpdateBody": {
+            "type": "object"
         },
         "characters.Component": {
             "type": "object",
