@@ -8,7 +8,6 @@
 package characters
 
 import (
-	"api/src/controllers/shared_types"
 	"api/src/database"
 	"encoding/json"
 	"errors"
@@ -17,8 +16,15 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func WriteCharacterInDb(character_id string, nodes shared_types.NodeList) (int, error) {
-	jsonValues, parseErr := json.Marshal(nodes.NodeValues)
+func WriteCharacterInDb(character_id string, update CharacterUpdateBody) (int, error) {
+	if _, err := database.Db.Exec(
+		"UPDATE entities SET name = $2, description = $3 WHERE id = $1",
+		character_id, update.Name, update.Description,
+	); err != nil {
+		return http.StatusInternalServerError, err
+	}
+
+	jsonValues, parseErr := json.Marshal(update.NodeValues)
 	if parseErr != nil {
 		return http.StatusBadRequest, errors.New("failed to parse node values")
 	}
@@ -41,7 +47,7 @@ func WriteCharacterInDb(character_id string, nodes shared_types.NodeList) (int, 
 // @Router /api/:ruleset_id/character/:id/save [put]
 func SaveCharacter(c *gin.Context) {
 	id := c.Param("id")
-	var body shared_types.NodeList
+	var body CharacterUpdateBody
 
 	if err := c.ShouldBindJSON(&body); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid JSON body"})

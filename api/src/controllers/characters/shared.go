@@ -9,6 +9,7 @@ package characters
 
 import (
 	"api/src/controllers/nodes"
+	"api/src/controllers/shared_types"
 	"encoding/json"
 )
 
@@ -36,4 +37,10 @@ type Entity struct {
 	Name        string           `json:"name"`
 	Description string           `json:"description"`
 	Components  EntityComponents `json:"components"`
+}
+
+type CharacterUpdateBody struct {
+	Name        string               `json:"name"`
+	Description string               `json:"description"`
+	NodeValues  shared_types.NodeMap `json:"node_values"`
 }
