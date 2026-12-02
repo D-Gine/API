@@ -645,6 +645,44 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/:ruleset_id/type/:id": {
+            "get": {
+                "description": "get a type of the ruleset: its base type and its restrictions merged along the inheritance chain. Types referenced by id in the restrictions (interface, list item type...) can be fetched with this same route.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "types"
+                ],
+                "summary": "Types - get one type",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/types.TypeDetails"
+                        }
+                    },
+                    "400": {
+                        "description": "invalid type id",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "type not found in this ruleset",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/:ruleset_id/type/:id/generate": {
             "post": {
                 "description": "generate a type value with component map",
@@ -1834,6 +1872,24 @@ const docTemplate = `{
             "properties": {
                 "id": {
                     "type": "string"
+                }
+            }
+        },
+        "types.TypeDetails": {
+            "type": "object",
+            "properties": {
+                "base": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "restrictions": {
+                    "type": "object",
+                    "additionalProperties": {}
                 }
             }
         },
