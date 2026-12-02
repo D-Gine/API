@@ -53,5 +53,5 @@ func CreateCharater(c *gin.Context) {
 	}
 	// insert int the character associative table user -> character id
 
-	c.JSON(http.StatusCreated, gin.H{"characharacte_id": characte_id})
+	c.JSON(http.StatusCreated, gin.H{"character_id": characte_id})
 }
