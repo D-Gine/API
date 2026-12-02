@@ -33,7 +33,7 @@ type GenerateDynamicInfos struct {
 // @Tags characters
 // @Accept json
 // @Produce json
-// @Param creds body string true "ruleset related informations that will be later needed for the login process"
+// @Param creds body CharacterUpdateBody true "ruleset related informations that will be later needed for the login process"
 // @Success 200 {object} map[string]string "Empty Object"
 // @Router /api/:ruleset_id/character/:id/submit [put]
 func SubmitCharacter(c *gin.Context) {

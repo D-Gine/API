@@ -68,6 +68,8 @@ definitions:
       username:
         type: string
     type: object
+  characters.CharacterUpdateBody:
+    type: object
   characters.Component:
     properties:
       name:
@@ -397,7 +399,7 @@ paths:
         name: creds
         required: true
         schema:
-          type: string
+          $ref: '#/definitions/characters.CharacterUpdateBody'
       produces:
       - application/json
       responses:
@@ -422,7 +424,7 @@ paths:
         name: creds
         required: true
         schema:
-          type: string
+          $ref: '#/definitions/characters.CharacterUpdateBody'
       produces:
       - application/json
       responses:

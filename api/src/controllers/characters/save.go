@@ -42,7 +42,7 @@ func WriteCharacterInDb(character_id string, update CharacterUpdateBody) (int, e
 // @Tags characters
 // @Accept json
 // @Produce json
-// @Param creds body string true "ruleset related informations that will be later needed for the login process"
+// @Param creds body CharacterUpdateBody true "ruleset related informations that will be later needed for the login process"
 // @Success 200 {object} map[string]any "Empty object"
 // @Router /api/:ruleset_id/character/:id/save [put]
 func SaveCharacter(c *gin.Context) {
