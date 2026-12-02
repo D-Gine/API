@@ -158,6 +158,7 @@ func main() {
 			}
 			type_group := rulesetGroup.Group("/type")
 			{
+				type_group.GET("/:id", types.GetType)
 				type_group.POST("/:id/validate", types.ValidateType)
 				type_group.POST("/validate", types.ValidateTypes)
 				type_group.POST("/:id/generate", types.GenerateType)
