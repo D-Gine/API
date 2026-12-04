@@ -13,7 +13,8 @@ import (
 )
 
 type NodeTypeResponse struct {
-	Id           string         `json:"id"`
+	TypeId       string         `json:"type_id"`
+	BaseTypeId   string         `json:"base_type_id"`
 	Base         string         `json:"base"`
 	Restrictions map[string]any `json:"restrictions"`
 }
@@ -27,16 +28,6 @@ type NodeInfos struct {
 	Type        NodeTypeResponse `json:"type"`
 }
 
-type CurrentTree struct {
-	NodeId string       `json:"node_id"`
-	Next   *CurrentTree `json:"next,omitempty"`
-}
-
-type GetNextNodeRequest struct {
-	shared_types.NodeList
-	CurrentTree *CurrentTree `json:"current_tree"`
-}
-
 type NextNodeResponse struct {
 	NodeInfos
 	Final bool              `json:"final,omitempty"`
@@ -45,6 +36,16 @@ type NextNodeResponse struct {
 
 type GetNextNodeResponse struct {
 	Next *NextNodeResponse `json:"next"`
+}
+
+type CurrentTree struct {
+	NodeId string       `json:"node_id"`
+	Next   *CurrentTree `json:"next,omitempty"`
+}
+
+type GetNextNodeRequest struct {
+	shared_types.NodeList
+	CurrentTree *CurrentTree `json:"current_tree"`
 }
 
 type DbNodeData struct {

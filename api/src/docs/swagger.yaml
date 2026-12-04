@@ -205,11 +205,13 @@ definitions:
     properties:
       base:
         type: string
-      id:
+      base_type_id:
         type: string
       restrictions:
         additionalProperties: {}
         type: object
+      type_id:
+        type: string
     type: object
   rulesets.CreateRulesetsArgs:
     properties:
@@ -271,13 +273,15 @@ definitions:
     properties:
       base:
         type: string
-      id:
+      base_type_id:
         type: string
       name:
         type: string
       restrictions:
         additionalProperties: {}
         type: object
+      type_id:
+        type: string
     type: object
   types.ValidateValue:
     properties:

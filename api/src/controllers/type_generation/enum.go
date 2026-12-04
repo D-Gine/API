@@ -15,7 +15,6 @@ import (
 func generateEnum(restriction shared_types.EnumRestrictions) (json.RawMessage, int, error) {
 	var enum string
 
-	fmt.Println(restriction)
 	if restriction.Tags == nil {
 		//TODO
 		return nil, http.StatusUnauthorized, errors.New("cannot generate enum with no tag")
@@ -29,7 +28,6 @@ func generateEnum(restriction shared_types.EnumRestrictions) (json.RawMessage, i
 			ORDER BY RANDOM()
 			LIMIT 1
 		`, pq.Array(restriction.Tags)).Scan(&enum)
-	fmt.Println("enum: ", enum)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, http.StatusBadRequest, fmt.Errorf("no enum found for tag requirement %q", restriction.Tags)

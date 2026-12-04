@@ -1772,12 +1772,15 @@
                 "base": {
                     "type": "string"
                 },
-                "id": {
+                "base_type_id": {
                     "type": "string"
                 },
                 "restrictions": {
                     "type": "object",
                     "additionalProperties": {}
+                },
+                "type_id": {
+                    "type": "string"
                 }
             }
         },
@@ -1875,7 +1878,7 @@
                 "base": {
                     "type": "string"
                 },
-                "id": {
+                "base_type_id": {
                     "type": "string"
                 },
                 "name": {
@@ -1884,6 +1887,9 @@
                 "restrictions": {
                     "type": "object",
                     "additionalProperties": {}
+                },
+                "type_id": {
+                    "type": "string"
                 }
             }
         },
