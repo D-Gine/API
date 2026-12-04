@@ -24,12 +24,10 @@ func BaseTypeGeneration(ctx *gin.Context, staticValues shared_types.ComponentMap
 		}
 		return generateString(r)
 	case "enum":
-		fmt.Println(infos.Restrictions.String())
 		r, err := shared_types.ParseRestriction[shared_types.EnumRestrictions](infos.TypeName, infos.Restrictions)
 		if err != nil {
 			return nil, http.StatusUnauthorized, err
 		}
-		fmt.Println(r.Tags)
 		return generateEnum(r)
 	case "list":
 		r, err := shared_types.ParseRestriction[shared_types.ListRestrictions](infos.TypeName, infos.Restrictions)

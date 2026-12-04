@@ -14,7 +14,8 @@ import (
 // same shape as the "type" of a node (id/base/restrictions, resolved through
 // the type inheritance chain) plus the name of the requested type
 type TypeDetails struct {
-	Id           string         `json:"id"`
+	TypeId       string         `json:"type_id"`
+	BaseTypeId   string         `json:"base_type_id"`
 	Name         string         `json:"name"`
 	Base         string         `json:"base"`
 	Restrictions map[string]any `json:"restrictions"`

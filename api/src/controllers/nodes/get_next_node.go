@@ -216,7 +216,6 @@ func loadNodeData(rulesetID string, nodeID string) (DbNodeData, error) {
 	if err := json.Unmarshal(typeRaw, &out.Type); err != nil {
 		return out, fmt.Errorf("invalid type payload from database for node %s", nodeID)
 	}
-
 	return out, nil
 }
 

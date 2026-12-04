@@ -1778,12 +1778,15 @@ const docTemplate = `{
                 "base": {
                     "type": "string"
                 },
-                "id": {
+                "base_type_id": {
                     "type": "string"
                 },
                 "restrictions": {
                     "type": "object",
                     "additionalProperties": {}
+                },
+                "type_id": {
+                    "type": "string"
                 }
             }
         },
@@ -1881,7 +1884,7 @@ const docTemplate = `{
                 "base": {
                     "type": "string"
                 },
-                "id": {
+                "base_type_id": {
                     "type": "string"
                 },
                 "name": {
@@ -1890,6 +1893,9 @@ const docTemplate = `{
                 "restrictions": {
                     "type": "object",
                     "additionalProperties": {}
+                },
+                "type_id": {
+                    "type": "string"
                 }
             }
         },
