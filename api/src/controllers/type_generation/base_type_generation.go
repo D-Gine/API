@@ -35,7 +35,7 @@ func BaseTypeGeneration(ctx *gin.Context, staticValues shared_types.ComponentMap
 			return nil, http.StatusUnauthorized, err
 		}
 		return generateList(r, ctx, staticValues)
-	case "dict":
+	case "dictionary":
 		r, err := shared_types.ParseRestriction[shared_types.DictionaryRestrictions](infos.TypeName, infos.Restrictions)
 		if err != nil {
 			return nil, http.StatusUnauthorized, err

@@ -3,34 +3,10 @@ package types
 import (
 	"api/src/controllers/shared_types"
 	typegeneration "api/src/controllers/type_generation"
-	"api/src/database"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"github.com/lib/pq"
 )
-
-func generateTypesByIds(
-	ctx *gin.Context,
-	toGenerate []string,
-	components shared_types.ComponentMap,
-) (shared_types.TypeValueMap, int, error) {
-	rows, err := database.Db.Query(`
-			SELECT
-				to_generate.id,
-				tg.script,
-				tg.type_name,
-				tg.restrictions
-			FROM unnest($1::uuid[]) AS to_generate(id)
-			JOIN type_generation(to_generate.id) tg ON 1 = 1
-	`, pq.Array(toGenerate))
-	if err != nil {
-		return nil, http.StatusInternalServerError, err
-	}
-	defer database.CloseRows(rows)
-
-	return typegeneration.GenerateRowTypes(ctx, components, rows)
-}
 
 // @BasePath /api/:ruleset_id/type/:id/generate
 // Nodes godoc
@@ -52,7 +28,7 @@ func GenerateType(ctx *gin.Context) {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request: Invalid body"})
 		return
 	}
-	generated, code, err := generateTypesByIds(ctx, []string{id}, body)
+	generated, code, err := typegeneration.GenerateTypesByIds(ctx, []string{id}, body)
 
 	if err != nil {
 		ctx.JSON(code, gin.H{"error": err.Error()})
@@ -79,7 +55,7 @@ func GenerateTypes(ctx *gin.Context) {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request: Invalid body"})
 		return
 	}
-	generated, code, err := generateTypesByIds(ctx, body.Ids, body.Components)
+	generated, code, err := typegeneration.GenerateTypesByIds(ctx, body.Ids, body.Components)
 
 	if err != nil {
 		ctx.JSON(code, gin.H{"error": err.Error()})
