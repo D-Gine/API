@@ -10,7 +10,7 @@ import (
 	"github.com/lib/pq"
 )
 
-func generateComponentsByIds(
+func GenerateComponentsByIds(
 	ctx *gin.Context,
 	toGenerate []string,
 	components shared_types.ComponentMap,
@@ -69,7 +69,7 @@ func GenerateComponent(ctx *gin.Context) {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request: Invalid body"})
 		return
 	}
-	generated, code, err := generateComponentsByIds(ctx, []string{id}, body)
+	generated, code, err := GenerateComponentsByIds(ctx, []string{id}, body)
 
 	if err != nil {
 		ctx.JSON(code, gin.H{"error": err.Error()})
@@ -96,7 +96,7 @@ func GenerateComponents(ctx *gin.Context) {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request: Invalid body"})
 		return
 	}
-	generated, code, err := generateComponentsByIds(ctx, body.Ids, body.Components)
+	generated, code, err := GenerateComponentsByIds(ctx, body.Ids, body.Components)
 
 	if err != nil {
 		ctx.JSON(code, gin.H{"error": err.Error()})

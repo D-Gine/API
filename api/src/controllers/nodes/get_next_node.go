@@ -15,6 +15,61 @@ import (
 
 const maxNextNodeDepth = 67000
 
+func ResolveNextNode(c *gin.Context, ruleset_id string, target_node_id string, body GetNextNodeRequest) (res GetNextNodeResponse, code int, err error) {
+	currentTreeMap := map[string]any{}
+	if body.CurrentTree != nil {
+		rawCurrentTree, err := json.Marshal(body.CurrentTree)
+		if err != nil {
+			return res, http.StatusInternalServerError, errors.New("Failed to encode current_tree")
+		}
+		if err := json.Unmarshal(rawCurrentTree, &currentTreeMap); err != nil {
+			return res, http.StatusInternalServerError, errors.New("Failed to parse current_tree")
+		}
+	}
+
+	targetData, err := loadNodeData(ruleset_id, target_node_id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return res, http.StatusNotFound, errors.New("Target node not found for this ruleset")
+		}
+		return res, http.StatusInternalServerError, errors.New("Database error: " + err.Error())
+	}
+
+	// No script on target = last node
+	if !targetData.NextScriptID.Valid || targetData.NextScriptID.String == "" {
+		return GetNextNodeResponse{
+			Next: &NextNodeResponse{
+				NodeInfos: targetData.NodeInfos,
+				Final:     true,
+			},
+		}, http.StatusOK, nil
+	}
+
+	if !targetData.Script.Valid || targetData.Script.String == "" {
+		return res, http.StatusInternalServerError, errors.New("next script id is set but script content is missing")
+	}
+
+	visited := map[string]struct{}{target_node_id: {}}
+	nextChain, err := resolveNextChain(
+		c,
+		ruleset_id,
+		targetData,
+		body.NodeList,
+		currentTreeMap,
+		visited,
+		maxNextNodeDepth,
+	)
+	if err != nil {
+		status := http.StatusInternalServerError
+		if errors.Is(err, sql.ErrNoRows) || errors.Is(err, errScriptNodeNotFound) || errors.Is(err, errCycleDetected) || errors.Is(err, errDepthExceeded) {
+			status = http.StatusBadRequest
+		}
+		return res, status, err
+	}
+
+	return GetNextNodeResponse{Next: nextChain}, http.StatusOK, nil
+}
+
 // @BasePath /api/nodes
 // Node godoc
 // @Summary Nodes - Get next node
@@ -42,65 +97,13 @@ func GetNextNode(c *gin.Context) {
 		return
 	}
 
-	currentTreeMap := map[string]any{}
-	if body.CurrentTree != nil {
-		rawCurrentTree, err := json.Marshal(body.CurrentTree)
-		if err != nil {
-			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Failed to encode current_tree"})
-			return
-		}
-		if err := json.Unmarshal(rawCurrentTree, &currentTreeMap); err != nil {
-			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Failed to parse current_tree"})
-			return
-		}
-	}
-
-	targetData, err := loadNodeData(rulesetID, targetNodeID)
+	res, code, err := ResolveNextNode(c, rulesetID, targetNodeID, body)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "Target node not found for this ruleset"})
-			return
-		}
-		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Database error: " + err.Error()})
+		c.AbortWithStatusJSON(code, gin.H{"error": err.Error()})
 		return
 	}
 
-	// No script on target = last node
-	if !targetData.NextScriptID.Valid || targetData.NextScriptID.String == "" {
-		c.JSON(http.StatusOK, GetNextNodeResponse{
-			Next: &NextNodeResponse{
-				NodeInfos: targetData.NodeInfos,
-				Final:     true,
-			},
-		})
-		return
-	}
-
-	if !targetData.Script.Valid || targetData.Script.String == "" {
-		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "next script id is set but script content is missing"})
-		return
-	}
-
-	visited := map[string]struct{}{targetNodeID: {}}
-	nextChain, err := resolveNextChain(
-		c,
-		rulesetID,
-		targetData,
-		body.NodeList,
-		currentTreeMap,
-		visited,
-		maxNextNodeDepth,
-	)
-	if err != nil {
-		status := http.StatusInternalServerError
-		if errors.Is(err, sql.ErrNoRows) || errors.Is(err, errScriptNodeNotFound) || errors.Is(err, errCycleDetected) || errors.Is(err, errDepthExceeded) {
-			status = http.StatusBadRequest
-		}
-		c.AbortWithStatusJSON(status, gin.H{"error": err.Error()})
-		return
-	}
-
-	c.JSON(http.StatusOK, GetNextNodeResponse{Next: nextChain})
+	c.JSON(http.StatusOK, res)
 }
 
 var (

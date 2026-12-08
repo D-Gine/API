@@ -3,10 +3,48 @@ package nodes
 import (
 	"api/src/database"
 	"database/sql"
+	"encoding/json"
+	"errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
+
+func GetFirstNode(ruleset_id string) (node NodeInfos, code int, err error) {
+	var payload []byte
+
+	err = database.Db.QueryRow(`
+		SELECT jsonb_build_object(
+			'node_id', fn.node_id::text,
+			'template_id', n.template_id::text,
+			'name', sct.name,
+			'description', sct.description,
+			'type', COALESCE(get_base_type_json(sct.type_id), '{}'::jsonb)
+		)::text
+		FROM public.first_nodes fn
+		INNER JOIN public.nodes n
+			ON n.id = fn.node_id
+			AND n.ruleset_id = fn.ruleset_id
+		INNER JOIN public.static_components_templates sct
+			ON sct.id = n.template_id
+		WHERE fn.ruleset_id = $1
+		LIMIT 1
+	`, ruleset_id).Scan(&payload)
+
+	if err != nil {
+		if err == sql.ErrNoRows {
+			code, err = http.StatusNotFound, errors.New("No first node found for this ruleset")
+			return
+		}
+		code, err = http.StatusInternalServerError, errors.New("Database error: "+err.Error())
+		return
+	}
+	if err = json.Unmarshal(payload, &node); err != nil {
+		code = http.StatusInternalServerError
+		return
+	}
+	return
+}
 
 // @BasePath /api/nodes
 // Node godoc
@@ -25,34 +63,9 @@ func ReadRulesetFirstNode(c *gin.Context) {
 		return
 	}
 
-	var payload []byte
-
-	err := database.Db.QueryRow(`
-		SELECT jsonb_build_object(
-			'node_id', fn.node_id::text,
-			'template_id', n.template_id::text,
-			'name', sct.name,
-			'description', sct.description,
-			'type', COALESCE(get_base_type_json(sct.type_id), '{}'::jsonb)
-		)::text
-		FROM public.first_nodes fn
-		INNER JOIN public.nodes n
-			ON n.id = fn.node_id
-			AND n.ruleset_id = fn.ruleset_id
-		INNER JOIN public.static_components_templates sct
-			ON sct.id = n.template_id
-		WHERE fn.ruleset_id = $1
-		LIMIT 1
-	`, rulesetID).Scan(&payload)
-
+	node, code, err := GetFirstNode(rulesetID)
 	if err != nil {
-		if err == sql.ErrNoRows {
-			c.JSON(http.StatusNotFound, gin.H{"error": "No first node found for this ruleset"})
-			return
-		}
-		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Database error: " + err.Error()})
-		return
+		c.AbortWithStatusJSON(code, gin.H{"error": err.Error()})
 	}
-
-	c.Data(http.StatusOK, "application/json; charset=utf-8", payload)
+	c.JSON(http.StatusOK, node)
 }

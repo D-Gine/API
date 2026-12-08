@@ -257,6 +257,35 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/:ruleset_id/character/generate": {
+            "get": {
+                "description": "Generates a full character by traversing the ruleset node graph from the first node",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "characters"
+                ],
+                "summary": "Characters - Generate character",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id of the ruleset",
+                        "name": "ruleset_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/nodes.GetNextNodeRequest"
+                        }
+                    }
+                }
+            }
+        },
         "/api/:ruleset_id/component/:id/generate": {
             "post": {
                 "description": "generate a type value with component map",
