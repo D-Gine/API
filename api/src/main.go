@@ -137,6 +137,7 @@ func main() {
 				characters_group.DELETE(":id", characters.DeleteCharater)
 				characters_group.PUT(":id/save", characters.SaveCharacter)
 				characters_group.PUT(":id/submit", characters.SubmitCharacter)
+				characters_group.GET("/generate", characters.GenerateCharacter)
 
 				characters_group.GET("/first_node", nodes.ReadRulesetFirstNode)
 				characters_group.POST("/get_next_node/:target_node", nodes.GetNextNode)
