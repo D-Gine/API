@@ -33,10 +33,10 @@ func GetFirstNode(ruleset_id string) (node NodeInfos, code int, err error) {
 
 	if err != nil {
 		if err == sql.ErrNoRows {
-			code, err = http.StatusNotFound, errors.New("No first node found for this ruleset")
+			code, err = http.StatusNotFound, errors.New("no first node found for this ruleset")
 			return
 		}
-		code, err = http.StatusInternalServerError, errors.New("Database error: "+err.Error())
+		code, err = http.StatusInternalServerError, errors.New("database error: "+err.Error())
 		return
 	}
 	if err = json.Unmarshal(payload, &node); err != nil {

@@ -20,19 +20,19 @@ func ResolveNextNode(c *gin.Context, ruleset_id string, target_node_id string, b
 	if body.CurrentTree != nil {
 		rawCurrentTree, err := json.Marshal(body.CurrentTree)
 		if err != nil {
-			return res, http.StatusInternalServerError, errors.New("Failed to encode current_tree")
+			return res, http.StatusInternalServerError, errors.New("failed to encode current_tree")
 		}
 		if err := json.Unmarshal(rawCurrentTree, &currentTreeMap); err != nil {
-			return res, http.StatusInternalServerError, errors.New("Failed to parse current_tree")
+			return res, http.StatusInternalServerError, errors.New("failed to parse current_tree")
 		}
 	}
 
 	targetData, err := loadNodeData(ruleset_id, target_node_id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return res, http.StatusNotFound, errors.New("Target node not found for this ruleset")
+			return res, http.StatusNotFound, errors.New("target node not found for this ruleset")
 		}
-		return res, http.StatusInternalServerError, errors.New("Database error: " + err.Error())
+		return res, http.StatusInternalServerError, errors.New("database error: " + err.Error())
 	}
 
 	// No script on target = last node
