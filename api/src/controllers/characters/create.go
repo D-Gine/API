@@ -2,74 +2,56 @@
 ** D&GINE Project, 2026
 ** API
 ** File description:
-** auth/register.go
+** characters/create.go
  */
 
 package characters
 
 import (
-	"database/sql"
-	"net/http"
-
 	"api/src/database"
+	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
 
-type CreateArgs struct {
-	RulesetId string `json:"ruleset_id"`
+type CreateCharacterBody struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
 }
 
-type RulesetFirstNode struct {
-	Id       string `json:"id"`
-	Name     string `json:"name"`
-	Type     string `json:"type"`
-	Metadata string `json:"metadata"`
-}
-
-// @BasePath /api/characters
-// Characters godoc
-// @Summary Creates a character
+// @BasePath api/:ruleset_id/character/create
+// Nodes godoc
+// @Summary Characters - Create
 // @Schemes
-// @Description ⚠️ Only accessible to admins ⚠️<br><br>Creates a character with arguments in body<br><br>Will return the id of created character
+// @Description create an empty character, returning his ID
 // @Tags characters
 // @Accept json
 // @Produce json
-// @Param creds body CreateArgs true "character related informations that will be later needed for the login process"
-// @Success 201 {object} RulesetFirstNode
-// @Router /api/characters [post]
-func CreateCharacters(c *gin.Context) {
-	var args CreateArgs
+// @Param creds body CreateCharacterBody true "ruleset related informations that will be later needed for the login process"
+// @Success 201 {object} map[string]string "Created character ID"
+// @Router /api/:ruleset_id/character/create [post]
+func CreateCharater(c *gin.Context) {
+	// user_id := get_user_id(c)
+	ruleset := c.Param("ruleset_id")
+	var characte_id string
 
-	// Body Json parsing
-	if err := c.ShouldBindJSON(&args); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+	var body CreateCharacterBody
+	if err := c.ShouldBindJSON(&body); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid JSON body"})
 		return
 	}
 
-	var id, name, valType, metadata sql.NullString
 	err := database.Db.QueryRow(`
-	SELECT
-		ctemp.id, ctemp.name, ctype.type, ctype.metadata
-	FROM games.components_templates ctemp
-	INNER JOIN games.first_nodes fn
-		ON ctemp.id=fn.first_node
-	INNER JOIN games.component_type ctype
-		ON ctemp.type=ctype.id
-	WHERE fn.ruleset_id=$1`, args.RulesetId).Scan(&id, &name, &valType, &metadata)
+		INSERT INTO entities (ruleset_id, name, description)
+		VALUES ($1, $2, $3)
+		RETURNING id
+		`, ruleset, body.Name, body.Description).Scan(&characte_id)
+
 	if err != nil {
-		if err == sql.ErrNoRows {
-			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Given ruleset has no first node set"})
-			return
-		}
-		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Database error : " + err.Error()})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
+	// insert int the character associative table user -> character id
 
-	c.JSON(http.StatusCreated, RulesetFirstNode{
-		Id:       id.String,
-		Name:     name.String,
-		Type:     valType.String,
-		Metadata: metadata.String,
-	})
+	c.JSON(http.StatusCreated, gin.H{"character_id": characte_id})
 }

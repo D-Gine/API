@@ -29,7 +29,7 @@ type RegisterArgs struct {
 
 // @BasePath /api/auth/register
 // Auth godoc
-// @Summary Connection of a new user to a new account
+// @Summary Auth - Register
 // @Schemes
 // @Description Connection of a new user to a new account<br>Token will be set in cookies if the username or email is not already taken<br><br>The image must be base64 encoded and must contain the file type in the header (ex: data:image/png;base64,...)
 // @Tags auth
@@ -53,7 +53,7 @@ func Register(c *gin.Context) {
 		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Database error"})
 		return
 	}
-	defer rows.Close()
+	defer database.CloseRows(rows)
 	if rows.Next() {
 		c.AbortWithStatusJSON(http.StatusConflict, gin.H{"error": "User already exists"})
 		return
@@ -105,14 +105,14 @@ func Register(c *gin.Context) {
 	}
 
 	if args.Image != "" {
-		if err := os.MkdirAll(os.Getenv("USERS_IMAGES_PATH"), os.ModePerm); err != nil {
+		if err := os.MkdirAll(os.Getenv("USERS_IMAGES_PATH"), 0750); err != nil {
 			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Failed to create image directory"})
 			return
 		}
 
 		imgPath = os.Getenv("USERS_IMAGES_PATH") + id.String + "." + imgExt
 
-		if err := os.WriteFile(imgPath, imgData, 0644); err != nil {
+		if err := os.WriteFile(imgPath, imgData, 0600); err != nil {
 			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Failed to save user image"})
 			return
 		}
